@@ -321,7 +321,8 @@
             if ([...select.options].some(opt => opt.value === code)) {
               select.value = code;
               state.filters.countrycode = code;
-              quickSelectCountry(code);
+              const detectedCountry = state.countries.find(country => country.iso_3166_1 === code);
+              document.getElementById('country-dropdown-label').textContent = detectedCountry?.name || code;
             }
           }
         }
