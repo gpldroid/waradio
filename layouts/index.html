@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>راديو العالم المباشر | World Web Radio</title>
+  <title>{{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Site.Params.description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +40,21 @@
     .eq-playing .bar-2 { animation: eqBar2 0.6s infinite ease-in-out; }
     .eq-playing .bar-3 { animation: eqBar3 0.9s infinite ease-in-out; }
     .eq-playing .bar-4 { animation: eqBar4 0.7s infinite ease-in-out; }
+
+    /* Floating tactile 3D filter controls */
+    .filter-caption{display:block;margin-bottom:.65rem;font-size:.78rem;font-weight:700;color:#94a3b8}
+    .country-buttons,.genre-buttons{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.75rem}
+    .filter-3d-btn{position:relative;border:1px solid #3b5069;border-radius:999px;padding:.62rem .95rem;background:linear-gradient(145deg,#24364d,#111d30);color:#e2e8f0;font:700 .78rem 'Cairo',sans-serif;box-shadow:0 5px 0 #07111f,0 9px 18px #02061766,inset 0 1px 0 #ffffff1c;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease;cursor:pointer;white-space:nowrap}
+    .filter-3d-btn:hover{transform:translateY(-3px);border-color:#34d399;box-shadow:0 8px 0 #07111f,0 13px 22px #02061780;color:#fff}
+    .filter-3d-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #07111f,0 4px 8px #02061766}
+    .filter-3d-btn.is-active{border-color:#34d399;background:linear-gradient(145deg,#10b981,#047857);color:#041b16;box-shadow:0 5px 0 #064e3b,0 10px 20px #10b98135,inset 0 1px 0 #ffffff70}
+    .filter-3d-btn:focus-visible{outline:3px solid #6ee7b7;outline-offset:3px}
+    #search-input{border-radius:999px!important;box-shadow:inset 0 3px 8px #02061788,0 5px 0 #07111f,0 8px 16px #02061755;padding-block:.85rem!important}
+    .genre-section{border-top:1px solid #1e293b;margin-top:1rem;padding-top:1rem}
+    .quick-chip{box-shadow:0 3px 0 #07111f,0 5px 10px #02061755;transition:transform .15s ease,box-shadow .15s ease}
+    .quick-chip:active{transform:translateY(2px);box-shadow:0 1px 0 #07111f}
+    @media(max-width:640px){.country-buttons,.genre-buttons{gap:.48rem}.filter-3d-btn{padding:.58rem .78rem;font-size:.74rem}}
+    @media(prefers-reduced-motion:reduce){.filter-3d-btn,.quick-chip{transition:none}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-32 selection:bg-emerald-500 selection:text-white">
@@ -102,7 +119,7 @@
               <span>موقعي الحالي</span>
             </button>
           </div>
-          <select id="country-select" class="w-full bg-slate-800/90 border border-slate-700 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-500 transition">
+          <select id="country-select" class="sr-only" aria-hidden="true" tabindex="-1">
             <option value="">🌍 جميع دول العالم (الأكثر شهرة)</option>
           </select>
         </div>
@@ -110,7 +127,7 @@
         <!-- Tag / Genre Selector -->
         <div class="md:col-span-3">
           <label for="tag-select" class="block text-xs font-semibold text-slate-400 mb-1.5">التصنيف / النوع</label>
-          <select id="tag-select" class="w-full bg-slate-800/90 border border-slate-700 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-500 transition">
+          <select id="tag-select" class="sr-only" aria-hidden="true" tabindex="-1">
             <option value="">الكل</option>
             <option value="quran">قرآن كريم</option>
             <option value="news">أخبار وحوارات</option>
@@ -122,9 +139,20 @@
             <option value="sport">رياضة</option>
             <option value="chill">استرخاء (Chill)</option>
           </select>
+          <div class="country-buttons" role="group" aria-label="اختيار الدولة">
+            <button type="button" class="filter-3d-btn country-chip is-active" data-country="" aria-pressed="true" onclick="quickSelectCountry('')">🌍 جميع الدول</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="MA" aria-pressed="false" onclick="quickSelectCountry('MA')">🇲🇦 المغرب</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="SA" aria-pressed="false" onclick="quickSelectCountry('SA')">🇸🇦 السعودية</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="EG" aria-pressed="false" onclick="quickSelectCountry('EG')">🇪🇬 مصر</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="AE" aria-pressed="false" onclick="quickSelectCountry('AE')">🇦🇪 الإمارات</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="JO" aria-pressed="false" onclick="quickSelectCountry('JO')">🇯🇴 الأردن</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="US" aria-pressed="false" onclick="quickSelectCountry('US')">🇺🇸 أمريكا</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="GB" aria-pressed="false" onclick="quickSelectCountry('GB')">🇬🇧 بريطانيا</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="FR" aria-pressed="false" onclick="quickSelectCountry('FR')">🇫🇷 فرنسا</button>
+          </div>
         </div>
-
       </div>
+      <div class="genre-section"><span class="filter-caption">التصنيف / النوع</span><div class="genre-buttons" role="group" aria-label="التصنيف / النوع"><button type="button" class="filter-3d-btn genre-chip is-active" data-tag="" aria-pressed="true" onclick="selectGenre('')">الكل</button><button type="button" class="filter-3d-btn genre-chip" data-tag="quran" aria-pressed="false" onclick="selectGenre('quran')">🕌 قرآن كريم</button><button type="button" class="filter-3d-btn genre-chip" data-tag="news" aria-pressed="false" onclick="selectGenre('news')">📰 أخبار</button><button type="button" class="filter-3d-btn genre-chip" data-tag="arabic" aria-pressed="false" onclick="selectGenre('arabic')">🎼 عربي</button><button type="button" class="filter-3d-btn genre-chip" data-tag="pop" aria-pressed="false" onclick="selectGenre('pop')">🎤 Pop</button><button type="button" class="filter-3d-btn genre-chip" data-tag="classical" aria-pressed="false" onclick="selectGenre('classical')">🎻 كلاسيك</button><button type="button" class="filter-3d-btn genre-chip" data-tag="jazz" aria-pressed="false" onclick="selectGenre('jazz')">🎷 جاز</button><button type="button" class="filter-3d-btn genre-chip" data-tag="rock" aria-pressed="false" onclick="selectGenre('rock')">🎸 روك</button><button type="button" class="filter-3d-btn genre-chip" data-tag="sport" aria-pressed="false" onclick="selectGenre('sport')">⚽ رياضة</button><button type="button" class="filter-3d-btn genre-chip" data-tag="chill" aria-pressed="false" onclick="selectGenre('chill')">🌙 استرخاء</button></div></div>
 
       <!-- Quick Country Chips -->
       <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto pb-1">
@@ -332,6 +360,7 @@
             if ([...select.options].some(opt => opt.value === code)) {
               select.value = code;
               state.filters.countrycode = code;
+              syncFilterButtons('.country-chip', 'data-country', code);
             }
           }
         }
@@ -689,9 +718,25 @@
         : 'أشهر الإذاعات العالمية';
     }
 
+    function syncFilterButtons(selector, attribute, value) {
+      document.querySelectorAll(selector).forEach(button => {
+        const active = button.getAttribute(attribute) === value;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+
     function quickSelectCountry(code) {
       document.getElementById('country-select').value = code;
       state.filters.countrycode = code;
+      syncFilterButtons('.country-chip', 'data-country', code);
+      fetchStations(true);
+    }
+
+    function selectGenre(tag) {
+      document.getElementById('tag-select').value = tag;
+      state.filters.tag = tag;
+      syncFilterButtons('.genre-chip', 'data-tag', tag);
       fetchStations(true);
     }
 
@@ -707,11 +752,13 @@
 
     document.getElementById('country-select').addEventListener('change', (e) => {
       state.filters.countrycode = e.target.value;
+      syncFilterButtons('.country-chip', 'data-country', e.target.value);
       fetchStations(true);
     });
 
     document.getElementById('tag-select').addEventListener('change', (e) => {
       state.filters.tag = e.target.value;
+      syncFilterButtons('.genre-chip', 'data-tag', e.target.value);
       fetchStations(true);
     });
 

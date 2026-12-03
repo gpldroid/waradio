@@ -1,0 +1,10 @@
+baseURL = "https://gpldroid.github.io/waradio/"
+languageCode = "ar"
+title = "راديو العالم المباشر | World Web Radio"
+enableRobotsTXT = true
+
+[params]
+  description = "استمع إلى آلاف المحطات الإذاعية من المغرب والعالم مباشرة، وابحث حسب الدولة والتصنيف."
+
+[markup.goldmark.renderer]
+  unsafe = false
