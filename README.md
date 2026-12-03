@@ -26,7 +26,7 @@ Station metadata comes from the community-maintained [Radio Browser](https://www
 Favorites, theme, language and volume are stored locally in localStorage on this browser/device. No login or cloud synchronization is configured. Clearing site data removes local favorites.
 
 ## Deployment
-Deploy as a static HTTPS site. The current asset and service-worker paths assume the site is served from the domain root. For subpath deployment, adjust paths in index.html, manifest.json and service-worker.js.
+Deploy as a static HTTPS site. Relative asset paths and a scope-aware service worker support root and repository-subpath deployments.
 
 ## Attribution
 Radio directory metadata: Radio Browser. Station metadata and stream URLs are community submitted; verify licensing before redistribution or commercial use.
