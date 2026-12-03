@@ -69,10 +69,8 @@
     .filter-3d-btn.is-active{border-color:#34d399;background:linear-gradient(145deg,#10b981,#047857);color:#041b16;box-shadow:0 5px 0 #064e3b,0 10px 20px #10b98135,inset 0 1px 0 #ffffff70}
     .filter-3d-btn:focus-visible{outline:3px solid #6ee7b7;outline-offset:3px}
     #search-input{border-radius:999px!important;box-shadow:inset 0 3px 8px #02061788,0 5px 0 #07111f,0 8px 16px #02061755;padding-block:.85rem!important}
-    .genre-section{border-top:1px solid #1e293b;margin-top:1rem;padding-top:1rem}
     .quick-chip{box-shadow:0 3px 0 #07111f,0 5px 10px #02061755;transition:transform .15s ease,box-shadow .15s ease}
     .quick-chip:active{transform:translateY(2px);box-shadow:0 1px 0 #07111f}
-    @media(max-width:640px){.country-buttons,.genre-buttons{gap:.48rem}.filter-3d-btn{padding:.58rem .78rem;font-size:.74rem}}
     @media(prefers-reduced-motion:reduce){.filter-3d-btn,.quick-chip{transition:none}}
   </style>
 </head>
@@ -763,13 +761,13 @@
 
     document.getElementById('country-select').addEventListener('change', (e) => {
       state.filters.countrycode = e.target.value;
-      syncFilterButtons('.country-chip', 'data-country', e.target.value);
+      const selected = state.countries.find(country => country.iso_3166_1 === e.target.value);
+      document.getElementById('country-dropdown-label').textContent = selected?.name || 'جميع دول العالم';
       fetchStations(true);
     });
 
     document.getElementById('tag-select').addEventListener('change', (e) => {
       state.filters.tag = e.target.value;
-      syncFilterButtons('.genre-chip', 'data-tag', e.target.value);
       fetchStations(true);
     });
 
