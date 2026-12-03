@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Site.Params.description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Equalizer Animation */
+    @keyframes eqBar1 { 0%, 100% { height: 20%; } 50% { height: 100%; } }
+    @keyframes eqBar2 { 0%, 100% { height: 80%; } 50% { height: 30%; } }
+    @keyframes eqBar3 { 0%, 100% { height: 40%; } 50% { height: 90%; } }
+    @keyframes eqBar4 { 0%, 100% { height: 95%; } 50% { height: 25%; } }
+    .eq-playing .bar-1 { animation: eqBar1 0.8s infinite ease-in-out; }
+    .eq-playing .bar-2 { animation: eqBar2 0.6s infinite ease-in-out; }
+    .eq-playing .bar-3 { animation: eqBar3 0.9s infinite ease-in-out; }
+    .eq-playing .bar-4 { animation: eqBar4 0.7s infinite ease-in-out; }
+
+    /* Floating tactile 3D filter controls */
+    .filter-caption{display:block;margin-bottom:.65rem;font-size:.78rem;font-weight:700;color:#94a3b8}
+    .country-buttons,.genre-buttons{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.75rem}
+    .filter-3d-btn{position:relative;border:1px solid #3b5069;border-radius:999px;padding:.62rem .95rem;background:linear-gradient(145deg,#24364d,#111d30);color:#e2e8f0;font:700 .78rem 'Cairo',sans-serif;box-shadow:0 5px 0 #07111f,0 9px 18px #02061766,inset 0 1px 0 #ffffff1c;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease;cursor:pointer;white-space:nowrap}
+    .filter-3d-btn:hover{transform:translateY(-3px);border-color:#34d399;box-shadow:0 8px 0 #07111f,0 13px 22px #02061780;color:#fff}
+    .filter-3d-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #07111f,0 4px 8px #02061766}
+    .filter-3d-btn.is-active{border-color:#34d399;background:linear-gradient(145deg,#10b981,#047857);color:#041b16;box-shadow:0 5px 0 #064e3b,0 10px 20px #10b98135,inset 0 1px 0 #ffffff70}
+    .filter-3d-btn:focus-visible{outline:3px solid #6ee7b7;outline-offset:3px}
+    #search-input{border-radius:999px!important;box-shadow:inset 0 3px 8px #02061788,0 5px 0 #07111f,0 8px 16px #02061755;padding-block:.85rem!important}
+    .genre-section{border-top:1px solid #1e293b;margin-top:1rem;padding-top:1rem}
+    .quick-chip{box-shadow:0 3px 0 #07111f,0 5px 10px #02061755;transition:transform .15s ease,box-shadow .15s ease}
+    .quick-chip:active{transform:translateY(2px);box-shadow:0 1px 0 #07111f}
+    @media(max-width:640px){.country-buttons,.genre-buttons{gap:.48rem}.filter-3d-btn{padding:.58rem .78rem;font-size:.74rem}}
+    @media(prefers-reduced-motion:reduce){.filter-3d-btn,.quick-chip{transition:none}}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-32 selection:bg-emerald-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/85 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 0v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" opacity="0.25"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">راديو العالم</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">بث مباشر لأكثر من 30,000 إذاعة حول العالم</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+        <button id="tab-explore" onclick="switchTab('explore')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow">
+          استكشاف
+        </button>
+        <button id="tab-favorites" onclick="switchTab('favorites')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+          <span>المفضلة</span>
+          <span id="fav-count" class="bg-slate-700 text-slate-200 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+    <!-- Filters & Search Section -->
+    <section id="filter-section" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-6 shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        
+        <!-- Search Input -->
+        <div class="md:col-span-5 relative">
+          <label for="search-input" class="block text-xs font-semibold text-slate-400 mb-1.5">البحث باسم المحطة أو النوع</label>
+          <div class="relative">
+            <input type="text" id="search-input" placeholder="مثال: قرآن، أخبار، جاز، BBC..." 
+              class="w-full bg-slate-800/90 border border-slate-700 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Country Selector -->
+        <div class="md:col-span-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="country-select" class="block text-xs font-semibold text-slate-400">الدولة</label>
+            <button onclick="detectUserCountry()" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/>
+              </svg>
+              <span>موقعي الحالي</span>
+            </button>
+          </div>
+          <select id="country-select" class="sr-only" aria-hidden="true" tabindex="-1">
+            <option value="">🌍 جميع دول العالم (الأكثر شهرة)</option>
+          </select>
+        </div>
+
+        <!-- Tag / Genre Selector -->
+        <div class="md:col-span-3">
+          <label for="tag-select" class="block text-xs font-semibold text-slate-400 mb-1.5">التصنيف / النوع</label>
+          <select id="tag-select" class="sr-only" aria-hidden="true" tabindex="-1">
+            <option value="">الكل</option>
+            <option value="quran">قرآن كريم</option>
+            <option value="news">أخبار وحوارات</option>
+            <option value="arabic">موسيقى عربية</option>
+            <option value="pop">بوب (Pop)</option>
+            <option value="classical">كلاسيك (Classical)</option>
+            <option value="jazz">جاز (Jazz)</option>
+            <option value="rock">روك (Rock)</option>
+            <option value="sport">رياضة</option>
+            <option value="chill">استرخاء (Chill)</option>
+          </select>
+          <div class="country-buttons" role="group" aria-label="اختيار الدولة">
+            <button type="button" class="filter-3d-btn country-chip is-active" data-country="" aria-pressed="true" onclick="quickSelectCountry('')">🌍 جميع الدول</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="MA" aria-pressed="false" onclick="quickSelectCountry('MA')">🇲🇦 المغرب</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="SA" aria-pressed="false" onclick="quickSelectCountry('SA')">🇸🇦 السعودية</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="EG" aria-pressed="false" onclick="quickSelectCountry('EG')">🇪🇬 مصر</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="AE" aria-pressed="false" onclick="quickSelectCountry('AE')">🇦🇪 الإمارات</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="JO" aria-pressed="false" onclick="quickSelectCountry('JO')">🇯🇴 الأردن</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="US" aria-pressed="false" onclick="quickSelectCountry('US')">🇺🇸 أمريكا</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="GB" aria-pressed="false" onclick="quickSelectCountry('GB')">🇬🇧 بريطانيا</button>
+            <button type="button" class="filter-3d-btn country-chip" data-country="FR" aria-pressed="false" onclick="quickSelectCountry('FR')">🇫🇷 فرنسا</button>
+          </div>
+        </div>
+      </div>
+      <div class="genre-section"><span class="filter-caption">التصنيف / النوع</span><div class="genre-buttons" role="group" aria-label="التصنيف / النوع"><button type="button" class="filter-3d-btn genre-chip is-active" data-tag="" aria-pressed="true" onclick="selectGenre('')">الكل</button><button type="button" class="filter-3d-btn genre-chip" data-tag="quran" aria-pressed="false" onclick="selectGenre('quran')">🕌 قرآن كريم</button><button type="button" class="filter-3d-btn genre-chip" data-tag="news" aria-pressed="false" onclick="selectGenre('news')">📰 أخبار</button><button type="button" class="filter-3d-btn genre-chip" data-tag="arabic" aria-pressed="false" onclick="selectGenre('arabic')">🎼 عربي</button><button type="button" class="filter-3d-btn genre-chip" data-tag="pop" aria-pressed="false" onclick="selectGenre('pop')">🎤 Pop</button><button type="button" class="filter-3d-btn genre-chip" data-tag="classical" aria-pressed="false" onclick="selectGenre('classical')">🎻 كلاسيك</button><button type="button" class="filter-3d-btn genre-chip" data-tag="jazz" aria-pressed="false" onclick="selectGenre('jazz')">🎷 جاز</button><button type="button" class="filter-3d-btn genre-chip" data-tag="rock" aria-pressed="false" onclick="selectGenre('rock')">🎸 روك</button><button type="button" class="filter-3d-btn genre-chip" data-tag="sport" aria-pressed="false" onclick="selectGenre('sport')">⚽ رياضة</button><button type="button" class="filter-3d-btn genre-chip" data-tag="chill" aria-pressed="false" onclick="selectGenre('chill')">🌙 استرخاء</button></div></div>
+
+      <!-- Quick Country Chips -->
+      <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="text-xs text-slate-400 whitespace-nowrap ml-1">اختصارات سريعة:</span>
+        <button onclick="quickSelectCountry('')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🌍 عالمي</button>
+        <button onclick="quickSelectCountry('MA')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇲🇦 المغرب</button>
+        <button onclick="quickSelectCountry('SA')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇸🇦 السعودية</button>
+        <button onclick="quickSelectCountry('EG')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇪🇬 مصر</button>
+        <button onclick="quickSelectCountry('AE')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇦🇪 الإمارات</button>
+        <button onclick="quickSelectCountry('JO')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇯🇴 الأردن</button>
+        <button onclick="quickSelectCountry('US')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇺🇸 أمريكا</button>
+        <button onclick="quickSelectCountry('GB')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇬🇧 بريطانيا</button>
+        <button onclick="quickSelectCountry('FR')" class="quick-chip px-3 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 whitespace-nowrap transition">🇫🇷 فرنسا</button>
+      </div>
+    </section>
+
+    <!-- Status Bar -->
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="section-title" class="text-base sm:text-lg font-bold text-slate-100">جاري تحميل المحطات...</h2>
+      <span id="results-badge" class="text-xs text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60">0 محطة</span>
+    </div>
+
+    <!-- Stations Grid -->
+    <div id="stations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <!-- Cards injected via JS -->
+    </div>
+
+    <!-- Empty / Error State -->
+    <div id="empty-state" class="hidden text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h3 id="empty-title" class="text-lg font-bold text-white mb-1">لا توجد محطات مطابقة</h3>
+      <p id="empty-desc" class="text-sm text-slate-400 max-w-md mx-auto">جرّب تغيير كلمات البحث أو اختيار دولة أخرى لعرض المزيد من الإذاعات.</p>
+    </div>
+
+    <!-- Load More Button -->
+    <div id="load-more-container" class="hidden mt-8 text-center">
+      <button id="load-more-btn" onclick="loadMoreStations()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 transition shadow-lg">
+        عرض المزيد من المحطات
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Persistent Audio Player Footer -->
+  <footer id="player-bar" class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 shadow-2xl transition-transform duration-300 translate-y-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between gap-4">
+      
+      <!-- Station Info -->
+      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+        <div class="relative w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex-shrink-0 overflow-hidden flex items-center justify-center">
+          <img id="player-favicon" src="" alt="" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden'); document.getElementById('player-fallback-icon').classList.remove('hidden');" />
+          <svg id="player-fallback-icon" class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h4 id="player-name" class="text-sm sm:text-base font-bold text-white truncate">اختر محطة للاستماع</h4>
+            <!-- Animated Equalizer -->
+            <div id="equalizer" class="flex items-end gap-0.5 h-3.5 w-4 flex-shrink-0">
+              <span class="bar-1 w-0.5 bg-emerald-400 h-1 rounded-full"></span>
+              <span class="bar-2 w-0.5 bg-emerald-400 h-2 rounded-full"></span>
+              <span class="bar-3 w-0.5 bg-emerald-400 h-1.5 rounded-full"></span>
+              <span class="bar-4 w-0.5 bg-emerald-400 h-2.5 rounded-full"></span>
+            </div>
+          </div>
+          <p id="player-meta" class="text-xs text-slate-400 truncate mt-0.5">جاهز للتشغيل</p>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button id="player-fav-btn" onclick="toggleCurrentFavorite()" title="إضافة للمفضلة" class="p-2 rounded-full text-slate-400 hover:text-rose-500 hover:bg-slate-800 transition">
+          <svg id="player-fav-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </button>
+
+        <button id="play-pause-btn" onclick="togglePlayPause()" class="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/25 transition transform active:scale-95">
+          <!-- Play Icon -->
+          <svg id="icon-play" class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <!-- Pause Icon -->
+          <svg id="icon-pause" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+          <!-- Spinner Icon -->
+          <svg id="icon-loading" class="w-6 h-6 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Volume Control -->
+      <div class="hidden md:flex items-center gap-2.5 w-36 justify-end">
+        <button onclick="toggleMute()" class="text-slate-400 hover:text-white transition">
+          <svg id="vol-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+        </button>
+        <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.85" oninput="setVolume(this.value)" 
+          class="w-24 accent-emerald-500 bg-slate-700 h-1.5 rounded-lg cursor-pointer" />
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="radio-audio" preload="none" crossorigin="anonymous"></audio>
+
+  <script>
+    // --- Configuration & State (Inspired by web-radio.github.io architecture) ---
+    // Multiple Radio Browser API mirrors for automatic failover
+    const API_MIRRORS = [
+      'https://de1.api.radio-browser.info/json',
+      'https://nl1.api.radio-browser.info/json',
+      'https://at1.api.radio-browser.info/json'
+    ];
+    let activeMirrorIndex = 0;
+
+    let state = {
+      stations: [],
+      countries: [],
+      favorites: JSON.parse(localStorage.getItem('world_radio_favs') || '[]'),
+      currentStation: null,
+      isPlaying: false,
+      isLoadingAudio: false,
+      activeTab: 'explore',
+      offset: 0,
+      limit: 24,
+      hasMore: true,
+      filters: {
+        search: '',
+        countrycode: '',
+        tag: ''
+      }
+    };
+
+    const audio = document.getElementById('radio-audio');
+    audio.volume = 0.85;
+
+    // --- API Fetch Helper with Mirror Failover ---
+    async function fetchRadioAPI(endpoint) {
+      for (let i = 0; i < API_MIRRORS.length; i++) {
+        const mirror = API_MIRRORS[(activeMirrorIndex + i) % API_MIRRORS.length];
+        try {
+          const response = await fetch(`${mirror}${endpoint}`, {
+            headers: { 'User-Agent': 'WorldWebRadio/1.0' }
+          });
+          if (response.ok) {
+            activeMirrorIndex = (activeMirrorIndex + i) % API_MIRRORS.length;
+            return await response.json();
+          }
+        } catch (err) {
+          console.warn(`Mirror ${mirror} failed, trying next...`);
+        }
+      }
+      throw new Error('تعذر الاتصال بخوادم الراديو حالياً.');
+    }
+
+    // --- Initialization ---
+    async function initApp() {
+      updateFavBadge();
+      await loadCountries();
+      await detectUserCountry(true);
+    }
+
+    // --- 1. Load Countries List ---
+    async function loadCountries() {
+      try {
+        const countries = await fetchRadioAPI('/countries?order=stationcount&reverse=true');
+        state.countries = countries.filter(c => c.iso_3166_1 && c.stationcount > 0);
+        const select = document.getElementById('country-select');
+        
+        state.countries.forEach(c => {
+          const option = document.createElement('option');
+          option.value = c.iso_3166_1;
+          const flag = getFlagEmoji(c.iso_3166_1);
+          option.textContent = `${flag} ${c.name} (${c.stationcount})`;
+          select.appendChild(option);
+        });
+      } catch (e) {
+        console.error('Error loading countries:', e);
+      }
+    }
+
+    // --- 2. Detect User Country via Free IP API (Like web-radio.github.io) ---
+    async function detectUserCountry(isInitial = false) {
+      try {
+        if (!isInitial) {
+          document.getElementById('section-title').textContent = 'جاري تحديد موقعك...';
+        }
+        const res = await fetch('https://ipapi.co/json/');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.country_code) {
+            const code = data.country_code.toUpperCase();
+            const select = document.getElementById('country-select');
+            if ([...select.options].some(opt => opt.value === code)) {
+              select.value = code;
+              state.filters.countrycode = code;
+              syncFilterButtons('.country-chip', 'data-country', code);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('IP geolocation skipped, defaulting to global top stations.');
+      }
+      fetchStations(true);
+    }
+
+    // --- 3. Fetch Stations ---
+    async function fetchStations(reset = true) {
+      if (state.activeTab === 'favorites') {
+        renderFavorites();
+        return;
+      }
+
+      if (reset) {
+        state.offset = 0;
+        state.stations = [];
+        renderSkeletons();
+      }
+
+      const params = new URLSearchParams({
+        limit: state.limit,
+        offset: state.offset,
+        hidebroken: 'true',
+        order: 'clickcount',
+        reverse: 'true'
+      });
+
+      if (state.filters.search.trim()) params.append('name', state.filters.search.trim());
+      if (state.filters.countrycode) params.append('countrycode', state.filters.countrycode);
+      if (state.filters.tag) params.append('tag', state.filters.tag);
+
+      try {
+        const results = await fetchRadioAPI(`/stations/search?${params.toString()}`);
+        state.hasMore = results.length === state.limit;
+        state.stations = reset ? results : [...state.stations, ...results];
+        renderStations(state.stations);
+        updateHeaderStatus();
+      } catch (err) {
+        document.getElementById('stations-grid').innerHTML = '';
+        document.getElementById('empty-state').classList.remove('hidden');
+        document.getElementById('empty-title').textContent = 'خطأ في الاتصال';
+        document.getElementById('empty-desc').textContent = err.message;
+      }
+    }
+
+    function loadMoreStations() {
+      state.offset += state.limit;
+      fetchStations(false);
+    }
+
+    // --- Render Functions ---
+    function renderSkeletons() {
+      const grid = document.getElementById('stations-grid');
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('load-more-container').classList.add('hidden');
+      grid.innerHTML = Array(8).fill('').map(() => `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 animate-pulse flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-xl bg-slate-800"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-4 bg-slate-800 rounded w-3/4"></div>
+            <div class="h-3 bg-slate-800 rounded w-1/2"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStations(list) {
+      const grid = document.getElementById('stations-grid');
+      const emptyState = document.getElementById('empty-state');
+      const loadMoreContainer = document.getElementById('load-more-container');
+
+      if (!list || list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        loadMoreContainer.classList.add('hidden');
+        document.getElementById('results-badge').textContent = '0 محطة';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      document.getElementById('results-badge').textContent = `${list.length} محطة`;
+
+      if (state.activeTab === 'explore' && state.hasMore) {
+        loadMoreContainer.classList.remove('hidden');
+      } else {
+        loadMoreContainer.classList.add('hidden');
+      }
+
+      grid.innerHTML = list.map(station => {
+        const isCurrent = state.currentStation && state.currentStation.stationuuid === station.stationuuid;
+        const isFav = state.favorites.some(f => f.stationuuid === station.stationuuid);
+        const flag = getFlagEmoji(station.countrycode);
+        const bitrate = station.bitrate ? `${station.bitrate} kbps` : 'LIVE';
+        const tags = station.tags ? station.tags.split(',').slice(0, 2).join(' • ') : (station.country || 'إذاعة مباشرة');
+
+        return `
+          <div onclick='playStation(${JSON.stringify(station).replace(/'/g, "&#39;")})' 
+            class="group relative bg-slate-900/90 hover:bg-slate-800/90 border ${isCurrent ? 'border-emerald-500 ring-1 ring-emerald-500/40' : 'border-slate-800 hover:border-slate-700'} rounded-2xl p-4 cursor-pointer transition-all duration-200 flex items-center gap-3.5 shadow-md hover:shadow-xl">
+            
+            <!-- Station Logo -->
+            <div class="relative w-14 h-14 rounded-xl bg-slate-800 border border-slate-700/80 flex-shrink-0 overflow-hidden flex items-center justify-center">
+              ${station.favicon ? `<img src="${station.favicon}" alt="" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+              <div class="${station.favicon ? 'hidden' : 'flex'} w-full h-full items-center justify-center text-slate-400 group-hover:text-emerald-400 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+                </svg>
+              </div>
+
+              <!-- Play Hover Overlay -->
+              <div class="absolute inset-0 bg-slate-950/60 ${isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} flex items-center justify-center transition-opacity">
+                <div class="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow">
+                  ${isCurrent && state.isPlaying 
+                    ? `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+                    : `<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold text-white truncate group-hover:text-emerald-400 transition" title="${station.name}">
+                  ${station.name}
+                </h3>
+                <button onclick='event.stopPropagation(); toggleFavorite(${JSON.stringify(station).replace(/'/g, "&#39;")})' 
+                  class="text-slate-500 hover:text-rose-500 transition flex-shrink-0 p-0.5" title="المفضلة">
+                  <svg class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </button>
+              </div>
+              
+              <p class="text-xs text-slate-400 truncate mt-0.5">${flag} ${station.country || 'دولي'} • ${tags}</p>
+              
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700/70">
+                  ${bitrate}
+                </span>
+                ${station.codec ? `<span class="text-[10px] text-slate-500 uppercase">${station.codec}</span>` : ''}
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Audio Playback Engine ---
+    function playStation(station) {
+      if (state.currentStation && state.currentStation.stationuuid === station.stationuuid) {
+        togglePlayPause();
+        return;
+      }
+
+      state.currentStation = station;
+      state.isLoadingAudio = true;
+      state.isPlaying = false;
+
+      // Show Player Bar
+      document.getElementById('player-bar').classList.remove('translate-y-full');
+      
+      // Update Player UI
+      document.getElementById('player-name').textContent = station.name;
+      const flag = getFlagEmoji(station.countrycode);
+      document.getElementById('player-meta').textContent = `${flag} ${station.country || 'بث مباشر'} • جاري الاتصال بالبث...`;
+
+      const favImg = document.getElementById('player-favicon');
+      const fallbackIcon = document.getElementById('player-fallback-icon');
+      if (station.favicon) {
+        favImg.src = station.favicon;
+        favImg.classList.remove('hidden');
+        fallbackIcon.classList.add('hidden');
+      } else {
+        favImg.classList.add('hidden');
+        fallbackIcon.classList.remove('hidden');
+      }
+
+      updatePlayerControlsUI();
+      updateCurrentFavIcon();
+
+      // Register click in Radio Browser API (best practice per API docs)
+      fetchRadioAPI(`/url/${station.stationuuid}`).catch(() => {});
+
+      // Start Stream
+      const streamUrl = station.url_resolved || station.url;
+      audio.src = streamUrl;
+      audio.play().catch(err => {
+        console.error('Playback error:', err);
+        state.isLoadingAudio = false;
+        state.isPlaying = false;
+        document.getElementById('player-meta').textContent = '⚠️ تعذر تشغيل هذا البث، جرّب محطة أخرى.';
+        updatePlayerControlsUI();
+      });
+
+      refreshCurrentView();
+    }
+
+    function togglePlayPause() {
+      if (!state.currentStation) return;
+      if (audio.paused) {
+        state.isLoadingAudio = true;
+        updatePlayerControlsUI();
+        audio.play().catch(() => {
+          state.isLoadingAudio = false;
+          updatePlayerControlsUI();
+        });
+      } else {
+        audio.pause();
+      }
+    }
+
+    // Audio Events
+    audio.addEventListener('playing', () => {
+      state.isLoadingAudio = false;
+      state.isPlaying = true;
+      const flag = getFlagEmoji(state.currentStation?.countrycode);
+      document.getElementById('player-meta').textContent = `${flag} ${state.currentStation?.country || 'بث مباشر'} • متصل الآن`;
+      updatePlayerControlsUI();
+      refreshCurrentView();
+    });
+
+    audio.addEventListener('pause', () => {
+      state.isPlaying = false;
+      state.isLoadingAudio = false;
+      document.getElementById('player-meta').textContent = 'متوقف مؤقتاً';
+      updatePlayerControlsUI();
+      refreshCurrentView();
+    });
+
+    audio.addEventListener('waiting', () => {
+      state.isLoadingAudio = true;
+      document.getElementById('player-meta').textContent = 'جاري التخزين المؤقت للبث...';
+      updatePlayerControlsUI();
+    });
+
+    audio.addEventListener('error', () => {
+      state.isLoadingAudio = false;
+      state.isPlaying = false;
+      document.getElementById('player-meta').textContent = '⚠️ انقطع الاتصال بالبث أو الرابط غير متاح.';
+      updatePlayerControlsUI();
+      refreshCurrentView();
+    });
+
+    function updatePlayerControlsUI() {
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const iconLoading = document.getElementById('icon-loading');
+      const equalizer = document.getElementById('equalizer');
+
+      iconPlay.classList.add('hidden');
+      iconPause.classList.add('hidden');
+      iconLoading.classList.add('hidden');
+      equalizer.classList.remove('eq-playing');
+
+      if (state.isLoadingAudio) {
+        iconLoading.classList.remove('hidden');
+      } else if (state.isPlaying) {
+        iconPause.classList.remove('hidden');
+        equalizer.classList.add('eq-playing');
+      } else {
+        iconPlay.classList.remove('hidden');
+      }
+    }
+
+    function setVolume(val) {
+      audio.volume = val;
+      audio.muted = val == 0;
+    }
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      document.getElementById('volume-slider').value = audio.muted ? 0 : audio.volume;
+    }
+
+    // --- Favorites Management ---
+    function toggleFavorite(station) {
+      const idx = state.favorites.findIndex(f => f.stationuuid === station.stationuuid);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+      } else {
+        state.favorites.unshift(station);
+      }
+      localStorage.setItem('world_radio_favs', JSON.stringify(state.favorites));
+      updateFavBadge();
+      updateCurrentFavIcon();
+      refreshCurrentView();
+    }
+
+    function toggleCurrentFavorite() {
+      if (state.currentStation) {
+        toggleFavorite(state.currentStation);
+      }
+    }
+
+    function updateFavBadge() {
+      document.getElementById('fav-count').textContent = state.favorites.length;
+    }
+
+    function updateCurrentFavIcon() {
+      if (!state.currentStation) return;
+      const isFav = state.favorites.some(f => f.stationuuid === state.currentStation.stationuuid);
+      const icon = document.getElementById('player-fav-icon');
+      if (isFav) {
+        icon.classList.add('fill-rose-500', 'text-rose-500');
+      } else {
+        icon.classList.remove('fill-rose-500', 'text-rose-500');
+      }
+    }
+
+    // --- Navigation & Filters ---
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const btnExplore = document.getElementById('tab-explore');
+      const btnFav = document.getElementById('tab-favorites');
+      const filterSection = document.getElementById('filter-section');
+
+      if (tab === 'explore') {
+        btnExplore.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow';
+        btnFav.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5';
+        filterSection.classList.remove('hidden');
+        updateHeaderStatus();
+        renderStations(state.stations);
+      } else {
+        btnFav.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow flex items-center gap-1.5';
+        btnExplore.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition-all';
+        filterSection.classList.add('hidden');
+        renderFavorites();
+      }
+    }
+
+    function renderFavorites() {
+      document.getElementById('section-title').textContent = 'محطاتك المفضلة';
+      document.getElementById('empty-title').textContent = 'قائمة المفضلة فارغة';
+      document.getElementById('empty-desc').textContent = 'اضغط على أيقونة القلب بجانب أي إذاعة لحفظها هنا والوصول إليها بسرعة.';
+      renderStations(state.favorites);
+    }
+
+    function refreshCurrentView() {
+      if (state.activeTab === 'explore') {
+        renderStations(state.stations);
+      } else {
+        renderStations(state.favorites);
+      }
+    }
+
+    function updateHeaderStatus() {
+      const select = document.getElementById('country-select');
+      const selectedText = select.options[select.selectedIndex]?.text || 'جميع دول العالم';
+      document.getElementById('section-title').textContent = state.filters.countrycode 
+        ? `إذاعات ${selectedText.replace(/\(\d+\)/, '').trim()}` 
+        : 'أشهر الإذاعات العالمية';
+    }
+
+    function syncFilterButtons(selector, attribute, value) {
+      document.querySelectorAll(selector).forEach(button => {
+        const active = button.getAttribute(attribute) === value;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function quickSelectCountry(code) {
+      document.getElementById('country-select').value = code;
+      state.filters.countrycode = code;
+      syncFilterButtons('.country-chip', 'data-country', code);
+      fetchStations(true);
+    }
+
+    function selectGenre(tag) {
+      document.getElementById('tag-select').value = tag;
+      state.filters.tag = tag;
+      syncFilterButtons('.genre-chip', 'data-tag', tag);
+      fetchStations(true);
+    }
+
+    // Event Listeners for Filters
+    let searchTimeout;
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        state.filters.search = e.target.value;
+        fetchStations(true);
+      }, 450);
+    });
+
+    document.getElementById('country-select').addEventListener('change', (e) => {
+      state.filters.countrycode = e.target.value;
+      syncFilterButtons('.country-chip', 'data-country', e.target.value);
+      fetchStations(true);
+    });
+
+    document.getElementById('tag-select').addEventListener('change', (e) => {
+      state.filters.tag = e.target.value;
+      syncFilterButtons('.genre-chip', 'data-tag', e.target.value);
+      fetchStations(true);
+    });
+
+    // Helper: Convert ISO Country Code to Emoji Flag
+    function getFlagEmoji(countryCode) {
+      if (!countryCode || countryCode.length !== 2) return '🌍';
+      const codePoints = countryCode
+        .toUpperCase()
+        .split('')
+        .map(char => 127397 + char.charCodeAt());
+      return String.fromCodePoint(...codePoints);
+    }
+
+    // Boot
+    initApp();
+  </script>
+</body>
+</html>
