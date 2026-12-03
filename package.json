@@ -1,0 +1,12 @@
+{
+  "name": "world-web-radio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check js/app.js && node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{safeHttpUrl,normalizeStation,favoriteToggle,makeSearchParams,countryFlag}from'../js/core.js';
+const s={stationuuid:'abc-123',name:'Test Radio',url:'https://stream.example/live',country:'Morocco',countrycode:'MA'};
+test('only accepts HTTP(S) URLs',()=>{assert.equal(safeHttpUrl('https://example.org/a'),'https://example.org/a');assert.equal(safeHttpUrl('javascript:alert(1)'),'');assert.equal(safeHttpUrl('data:text/plain,x'),'')});
+test('normalizes station and rejects unsafe stream',()=>{assert.equal(normalizeStation(s).stationuuid,'abc-123');assert.equal(normalizeStation({...s,url:'javascript:alert(1)'}),null);assert.equal(normalizeStation({...s,stationuuid:''}),null)});
+test('favorite toggle adds and removes without duplicates',()=>{const one=favoriteToggle([],s);assert.equal(one.length,1);assert.equal(favoriteToggle(one,s).length,0);assert.equal(favoriteToggle(one,{...s,stationuuid:'xyz'}).length,2)});
+test('advanced search includes country language tags and sort',()=>{const p=makeSearchParams({search:'radio',country:'MA',language:'arabic',genre:'quran',sort:'votes'},30,30);assert.equal(p.get('name'),'radio');assert.equal(p.get('countrycode'),'MA');assert.equal(p.get('language'),'arabic');assert.equal(p.get('tag'),'quran');assert.equal(p.get('offset'),'30');assert.equal(p.get('order'),'votes')});
+test('country flag falls back for invalid code',()=>{assert.equal(countryFlag('MA'),'🇲🇦');assert.equal(countryFlag(''),'🌍')});
