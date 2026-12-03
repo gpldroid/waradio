@@ -43,7 +43,26 @@
 
     /* Floating tactile 3D filter controls */
     .filter-caption{display:block;margin-bottom:.65rem;font-size:.78rem;font-weight:700;color:#94a3b8}
-    .country-buttons,.genre-buttons{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.75rem}
+    .filter-dropdown-wrap{position:relative;min-width:0}
+    .filter-dropdown-trigger{width:100%;min-height:49px;display:flex;align-items:center;gap:.65rem;padding:.72rem 1rem;border:1px solid #3b5069;border-radius:15px;background:linear-gradient(145deg,#263b55,#111d30);color:#f1f5f9;font:700 .86rem 'Cairo',sans-serif;text-align:right;box-shadow:0 5px 0 #07111f,0 10px 20px #02061766,inset 0 1px 0 #ffffff24;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;cursor:pointer}
+    .filter-dropdown-trigger:hover,.filter-dropdown-trigger[aria-expanded="true"]{transform:translateY(-2px);border-color:#34d399;box-shadow:0 7px 0 #07111f,0 13px 22px #02061780}
+    .filter-trigger-icon{font-size:1.1rem}
+    .dropdown-chevron{width:1.1rem;height:1.1rem;margin-inline-start:auto;transition:transform .18s ease;color:#6ee7b7;flex:none}
+    .filter-dropdown-trigger[aria-expanded="true"] .dropdown-chevron{transform:rotate(180deg)}
+    .filter-dropdown-menu{position:absolute;z-index:60;top:calc(100% + 12px);inset-inline:0;max-height:min(65vh,440px);overflow-y:auto;padding:.7rem;border:1px solid #3b5069;border-radius:17px;background:linear-gradient(160deg,#17263a,#0b1423);box-shadow:0 14px 0 #050b14,0 22px 38px #000a,inset 0 1px 0 #ffffff18;transform-origin:top center;animation:dropdown-pop .16s ease-out}
+    .filter-dropdown-menu[hidden]{display:none}
+    @keyframes dropdown-pop{from{opacity:0;transform:translateY(-7px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .dropdown-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+    .dropdown-option{display:flex;align-items:center;width:100%;min-height:39px;padding:.55rem .7rem;border:1px solid transparent;border-radius:10px;background:#ffffff08;color:#dbeafe;text-align:right;font:600 .78rem 'Cairo',sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+    .dropdown-option:hover,.dropdown-option[aria-checked="true"]{background:#065f46aa;border-color:#34d399;color:#fff;transform:translateY(-1px)}
+    .dropdown-menu-divider{height:1px;margin:.7rem 0;background:#ffffff18}
+    .dropdown-menu-heading{margin-bottom:.45rem;color:#94a3b8;font-size:.72rem;font-weight:700}
+    .dropdown-options-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+    .dropdown-options-list .dropdown-option{justify-content:space-between}
+    .location-detect-button{margin-top:.65rem;color:#6ee7b7;font-size:.75rem;font-weight:700}
+    .location-detect-button:hover{color:#a7f3d0}
+    @media(max-width:640px){.filter-dropdown-menu{max-height:55vh}.dropdown-options-list{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){.filter-dropdown-menu{animation:none}.filter-dropdown-trigger,.dropdown-chevron,.dropdown-option{transition:none}}
     .filter-3d-btn{position:relative;border:1px solid #3b5069;border-radius:999px;padding:.62rem .95rem;background:linear-gradient(145deg,#24364d,#111d30);color:#e2e8f0;font:700 .78rem 'Cairo',sans-serif;box-shadow:0 5px 0 #07111f,0 9px 18px #02061766,inset 0 1px 0 #ffffff1c;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease;cursor:pointer;white-space:nowrap}
     .filter-3d-btn:hover{transform:translateY(-3px);border-color:#34d399;box-shadow:0 8px 0 #07111f,0 13px 22px #02061780;color:#fff}
     .filter-3d-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #07111f,0 4px 8px #02061766}
@@ -108,108 +127,63 @@
           </div>
         </div>
 
-        <!-- Country Selector -->
-        <div class="md:col-span-4">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="country-select" class="block text-xs font-semibold text-slate-400">الدولة</label>
-            <button onclick="detectUserCountry()" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/>
-              </svg>
-              <span>موقعي الحالي</span>
-            </button>
+        <!-- Floating country dropdown -->
+        <div class="filter-dropdown-wrap">
+          <label class="filter-caption">الدولة</label>
+          <button id="country-dropdown-trigger" type="button" class="filter-dropdown-trigger" aria-expanded="false" aria-controls="country-dropdown-menu" onclick="toggleFilterDropdown('country')">
+            <span class="filter-trigger-icon">🌍</span>
+            <span id="country-dropdown-label">جميع دول العالم</span>
+            <svg class="dropdown-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+          </button>
+          <div id="country-dropdown-menu" class="filter-dropdown-menu" role="menu" aria-labelledby="country-dropdown-trigger" hidden>
+            <div class="dropdown-shortcuts">
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('')">🌍 عالمي</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('MA')">🇲🇦 المغرب</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('SA')">🇸🇦 السعودية</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('EG')">🇪🇬 مصر</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('AE')">🇦🇪 الإمارات</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('JO')">🇯🇴 الأردن</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('US')">🇺🇸 أمريكا</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('GB')">🇬🇧 بريطانيا</button>
+              <button type="button" class="dropdown-option shortcut-option" role="menuitem" onclick="quickSelectCountry('FR')">🇫🇷 فرنسا</button>
+            </div>
+            <div class="dropdown-menu-divider"></div>
+            <div class="dropdown-menu-heading">جميع الدول المتاحة</div>
+            <div id="country-dropdown-options" class="dropdown-options-list"></div>
           </div>
+          <button type="button" class="location-detect-button" onclick="detectUserCountry()">📍 موقعي الحالي</button>
           <select id="country-select" class="sr-only" aria-hidden="true" tabindex="-1">
             <option value="">🌍 جميع دول العالم (الأكثر شهرة)</option>
           </select>
         </div>
 
-        <!-- Tag / Genre Selector -->
-        <div class="md:col-span-3">
-          <label for="tag-select" class="block text-xs font-semibold text-slate-400 mb-1.5">التصنيف / النوع</label>
+        <!-- Floating genre dropdown -->
+        <div class="filter-dropdown-wrap">
+          <label class="filter-caption">التصنيفات</label>
+          <button id="genre-dropdown-trigger" type="button" class="filter-dropdown-trigger" aria-expanded="false" aria-controls="genre-dropdown-menu" onclick="toggleFilterDropdown('genre')">
+            <span class="filter-trigger-icon">🎵</span>
+            <span id="genre-dropdown-label">كل التصنيفات</span>
+            <svg class="dropdown-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+          </button>
+          <div id="genre-dropdown-menu" class="filter-dropdown-menu" role="menu" aria-labelledby="genre-dropdown-trigger" hidden>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="true" onclick="selectGenre('','كل التصنيفات')">الكل</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('quran','قرآن كريم')">🕌 قرآن كريم</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('news','أخبار وحوارات')">📰 أخبار وحوارات</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('arabic','موسيقى عربية')">🎼 موسيقى عربية</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('pop','بوب (Pop)')">🎤 بوب (Pop)</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('classical','كلاسيك (Classical)')">🎻 كلاسيك (Classical)</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('jazz','جاز (Jazz)')">🎷 جاز (Jazz)</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('rock','روك (Rock)')">🎸 روك (Rock)</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('sport','رياضة')">⚽ رياضة</button>
+            <button type="button" class="dropdown-option" role="menuitemradio" aria-checked="false" onclick="selectGenre('chill','استرخاء (Chill)')">🌙 استرخاء (Chill)</button>
+          </div>
           <select id="tag-select" class="sr-only" aria-hidden="true" tabindex="-1">
             <option value="">الكل</option>
-            <option value="quran">قرآن كريم</option>
-            <option value="news">أخبار وحوارات</option>
-            <option value="arabic">موسيقى عربية</option>
-            <option value="pop">بوب (Pop)</option>
-            <option value="classical">كلاسيك (Classical)</option>
-            <option value="jazz">جاز (Jazz)</option>
-            <option value="rock">روك (Rock)</option>
-            <option value="sport">رياضة</option>
-            <option value="chill">استرخاء (Chill)</option>
+            <option value="quran">قرآن كريم</option><option value="news">أخبار وحوارات</option>
+            <option value="arabic">موسيقى عربية</option><option value="pop">بوب (Pop)</option>
+            <option value="classical">كلاسيك (Classical)</option><option value="jazz">جاز (Jazz)</option>
+            <option value="rock">روك (Rock)</option><option value="sport">رياضة</option><option value="chill">استرخاء (Chill)</option>
           </select>
-          <div class="country-buttons" role="group" aria-label="اختيار الدولة">
-            <button type="button" class="filter-3d-btn country-chip is-active" data-country="" aria-pressed="true" onclick="quickSelectCountry('')">🌍 جميع الدول</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="MA" aria-pressed="false" onclick="quickSelectCountry('MA')">🇲🇦 المغرب</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="SA" aria-pressed="false" onclick="quickSelectCountry('SA')">🇸🇦 السعودية</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="EG" aria-pressed="false" onclick="quickSelectCountry('EG')">🇪🇬 مصر</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="AE" aria-pressed="false" onclick="quickSelectCountry('AE')">🇦🇪 الإمارات</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="JO" aria-pressed="false" onclick="quickSelectCountry('JO')">🇯🇴 الأردن</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="US" aria-pressed="false" onclick="quickSelectCountry('US')">🇺🇸 أمريكا</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="GB" aria-pressed="false" onclick="quickSelectCountry('GB')">🇬🇧 بريطانيا</button>
-            <button type="button" class="filter-3d-btn country-chip" data-country="FR" aria-pressed="false" onclick="quickSelectCountry('FR')">🇫🇷 فرنسا</button>
-          </div>
-        </div>
-      </div>
-      <div class="genre-section"><span class="filter-caption">التصنيف / النوع</span><div class="genre-buttons" role="group" aria-label="التصنيف / النوع"><button type="button" class="filter-3d-btn genre-chip is-active" data-tag="" aria-pressed="true" onclick="selectGenre('')">الكل</button><button type="button" class="filter-3d-btn genre-chip" data-tag="quran" aria-pressed="false" onclick="selectGenre('quran')">🕌 قرآن كريم</button><button type="button" class="filter-3d-btn genre-chip" data-tag="news" aria-pressed="false" onclick="selectGenre('news')">📰 أخبار</button><button type="button" class="filter-3d-btn genre-chip" data-tag="arabic" aria-pressed="false" onclick="selectGenre('arabic')">🎼 عربي</button><button type="button" class="filter-3d-btn genre-chip" data-tag="pop" aria-pressed="false" onclick="selectGenre('pop')">🎤 Pop</button><button type="button" class="filter-3d-btn genre-chip" data-tag="classical" aria-pressed="false" onclick="selectGenre('classical')">🎻 كلاسيك</button><button type="button" class="filter-3d-btn genre-chip" data-tag="jazz" aria-pressed="false" onclick="selectGenre('jazz')">🎷 جاز</button><button type="button" class="filter-3d-btn genre-chip" data-tag="rock" aria-pressed="false" onclick="selectGenre('rock')">🎸 روك</button><button type="button" class="filter-3d-btn genre-chip" data-tag="sport" aria-pressed="false" onclick="selectGenre('sport')">⚽ رياضة</button><button type="button" class="filter-3d-btn genre-chip" data-tag="chill" aria-pressed="false" onclick="selectGenre('chill')">🌙 استرخاء</button></div></div>
-</section>
-
-    <!-- Status Bar -->
-    <div class="flex items-center justify-between mb-4">
-      <h2 id="section-title" class="text-base sm:text-lg font-bold text-slate-100">جاري تحميل المحطات...</h2>
-      <span id="results-badge" class="text-xs text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60">0 محطة</span>
-    </div>
-
-    <!-- Stations Grid -->
-    <div id="stations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <!-- Cards injected via JS -->
-    </div>
-
-    <!-- Empty / Error State -->
-    <div id="empty-state" class="hidden text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800 flex items-center justify-center text-slate-400">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-      </div>
-      <h3 id="empty-title" class="text-lg font-bold text-white mb-1">لا توجد محطات مطابقة</h3>
-      <p id="empty-desc" class="text-sm text-slate-400 max-w-md mx-auto">جرّب تغيير كلمات البحث أو اختيار دولة أخرى لعرض المزيد من الإذاعات.</p>
-    </div>
-
-    <!-- Load More Button -->
-    <div id="load-more-container" class="hidden mt-8 text-center">
-      <button id="load-more-btn" onclick="loadMoreStations()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 transition shadow-lg">
-        عرض المزيد من المحطات
-      </button>
-    </div>
-
-  </main>
-
-  <!-- Persistent Audio Player Footer -->
-  <footer id="player-bar" class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 shadow-2xl transition-transform duration-300 translate-y-full">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between gap-4">
-      
-      <!-- Station Info -->
-      <div class="flex items-center gap-3.5 min-w-0 flex-1">
-        <div class="relative w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex-shrink-0 overflow-hidden flex items-center justify-center">
-          <img id="player-favicon" src="" alt="" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden'); document.getElementById('player-fallback-icon').classList.remove('hidden');" />
-          <svg id="player-fallback-icon" class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h4 id="player-name" class="text-sm sm:text-base font-bold text-white truncate">اختر محطة للاستماع</h4>
-            <!-- Animated Equalizer -->
-            <div id="equalizer" class="flex items-end gap-0.5 h-3.5 w-4 flex-shrink-0">
-              <span class="bar-1 w-0.5 bg-emerald-400 h-1 rounded-full"></span>
-              <span class="bar-2 w-0.5 bg-emerald-400 h-2 rounded-full"></span>
-              <span class="bar-3 w-0.5 bg-emerald-400 h-1.5 rounded-full"></span>
-              <span class="bar-4 w-0.5 bg-emerald-400 h-2.5 rounded-full"></span>
-            </div>
-          </div>
-          <p id="player-meta" class="text-xs text-slate-400 truncate mt-0.5">جاهز للتشغيل</p>
         </div>
       </div>
 
@@ -326,6 +300,7 @@
           option.textContent = `${flag} ${c.name} (${c.stationcount})`;
           select.appendChild(option);
         });
+        renderCountryDropdown();
       } catch (e) {
         console.error('Error loading countries:', e);
       }
@@ -346,7 +321,7 @@
             if ([...select.options].some(opt => opt.value === code)) {
               select.value = code;
               state.filters.countrycode = code;
-              syncFilterButtons('.country-chip', 'data-country', code);
+              quickSelectCountry(code);
             }
           }
         }
@@ -704,27 +679,76 @@
         : 'أشهر الإذاعات العالمية';
     }
 
-    function syncFilterButtons(selector, attribute, value) {
-      document.querySelectorAll(selector).forEach(button => {
-        const active = button.getAttribute(attribute) === value;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', String(active));
+    function toggleFilterDropdown(type) {
+      const types = ['country', 'genre'];
+      const target = document.getElementById(type + '-dropdown-menu');
+      if (!target) return;
+      const willOpen = target.hidden;
+      types.forEach(name => {
+        const menu = document.getElementById(name + '-dropdown-menu');
+        const trigger = document.getElementById(name + '-dropdown-trigger');
+        if (menu) menu.hidden = true;
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        target.hidden = false;
+        document.getElementById(type + '-dropdown-trigger').setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function closeFilterDropdowns() {
+      ['country', 'genre'].forEach(type => {
+        const menu = document.getElementById(type + '-dropdown-menu');
+        const trigger = document.getElementById(type + '-dropdown-trigger');
+        if (menu) menu.hidden = true;
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
       });
     }
 
-    function quickSelectCountry(code) {
-      document.getElementById('country-select').value = code;
+    function renderCountryDropdown() {
+      const list = document.getElementById('country-dropdown-options');
+      if (!list) return;
+      list.replaceChildren();
+      state.countries.forEach(country => {
+        const code = country.iso_3166_1;
+        if (!code) return;
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'dropdown-option';
+        option.setAttribute('role', 'menuitem');
+        option.textContent = getFlagEmoji(code) + ' ' + country.name + ' (' + Number(country.stationcount).toLocaleString() + ')';
+        option.addEventListener('click', () => quickSelectCountry(code, country.name));
+        list.appendChild(option);
+      });
+    }
+
+    function quickSelectCountry(code, name) {
+      const select = document.getElementById('country-select');
+      select.value = code;
       state.filters.countrycode = code;
-      syncFilterButtons('.country-chip', 'data-country', code);
+      const selected = state.countries.find(country => country.iso_3166_1 === code);
+      document.getElementById('country-dropdown-label').textContent = code ? (name || selected?.name || code) : 'جميع دول العالم';
+      closeFilterDropdowns();
       fetchStations(true);
     }
 
-    function selectGenre(tag) {
+    function selectGenre(tag, label = 'كل التصنيفات') {
       document.getElementById('tag-select').value = tag;
       state.filters.tag = tag;
-      syncFilterButtons('.genre-chip', 'data-tag', tag);
+      document.getElementById('genre-dropdown-label').textContent = label;
+      document.querySelectorAll('#genre-dropdown-menu [role="menuitemradio"]').forEach(option => {
+        option.setAttribute('aria-checked', String(option.getAttribute('onclick')?.includes("selectGenre('" + tag + "'") || false));
+      });
+      closeFilterDropdowns();
       fetchStations(true);
     }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.filter-dropdown-wrap')) closeFilterDropdowns();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeFilterDropdowns();
+    });
 
     // Event Listeners for Filters
     let searchTimeout;
