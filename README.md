@@ -17,7 +17,7 @@ Serve the repository root over HTTP (ES modules and service workers do not work 
 ```sh
 python3 -m http.server 8080
 ```
-Open http://localhost:8080.
+Open http://localhost:8080.\n\n## Tests\nRequires Node.js 18 or newer:\n\n```sh\nnpm test\n```
 
 ## Radio availability and background playback
 Station metadata comes from the community-maintained [Radio Browser](https://www.radio-browser.info/) API. Streams are provided by third parties; availability, codecs, CORS and regional restrictions are outside this app's control. Browser HTML audio can continue in the background on supported platforms, and Media Session adds lock-screen/headset controls where available. A service worker cannot keep audio playing by itself.
